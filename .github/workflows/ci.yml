@@ -1,0 +1,29 @@
+
+name: University Website CI
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test-website:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get Website Code
+        uses: actions/checkout@v4
+
+      - name: Check Website File
+        run: |
+          test -f index.html
+          echo "Website file found"
+
+      - name: Test HTML Content
+        run: |
+          grep -qi "<html" index.html
+          grep -qi "University Portal" index.html
+          echo "Website test passed"
+
+      - name: Complete Workflow
+        run: echo "CI pipeline completed successfully"
