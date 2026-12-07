@@ -7,23 +7,35 @@ on:
   workflow_dispatch:
 
 jobs:
-  test-website:
+  build:
+    name: Build and Validate
     runs-on: ubuntu-latest
 
     steps:
-      - name: Get Website Code
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Check Website File
-        run: |
-          test -f index.html
-          echo "Website file found"
+      - name: Verify Website File
+        run: test -f index.html
 
-      - name: Test HTML Content
+      - name: Validate HTML Structure
         run: |
           grep -qi "<html" index.html
-          grep -qi "University Portal" index.html
-          echo "Website test passed"
+          grep -qi "</html>" index.html
+          echo "Basic HTML structure is valid"
 
-      - name: Complete Workflow
-        run: echo "CI pipeline completed successfully"
+  test:
+    name: Run Website Tests
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Test Required Content
+        run: |
+          grep -qi "University Portal" index.html
+          grep -qi "Department of Computer Science" index.html
+          echo "All content tests passed"
+
